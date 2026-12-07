@@ -1,5 +1,6 @@
 """Визуализатор зависимостей npm, вариант 25."""
 
+from d2 import render
 from graph import analyze, bfs, label, reverse_graph
 from options import make_parser, parse_args
 from repository import LocalRepository, NpmRepository
@@ -35,8 +36,11 @@ def main(argv=None):
             for node in list(graph)[1:]:
                 print(label(node))
             return
-        for node, children in graph.items():
-            print(f"{label(node)}: {', '.join(map(label, children))}")
+        if args.d2:
+            print(render(graph))
+        else:
+            for node, children in graph.items():
+                print(f"{label(node)}: {', '.join(map(label, children))}")
     except (OSError, ValueError) as error:
         cli.exit(1, f"Ошибка: {error}\n")
 

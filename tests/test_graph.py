@@ -34,3 +34,15 @@ class GraphTests(unittest.TestCase):
         self.assertEqual(list(bfs("D", graph.__getitem__, 1)), ["D", "B", "C"])
         self.assertEqual(list(bfs("D", graph.__getitem__, 2)),
                          ["D", "B", "C", "A"])
+
+    def test_d2_uses_stable_safe_ids(self):
+        from d2 import render
+
+        parent, child = ("@scope/pkg", "1.0.0"), ("child", "2.0.0")
+        text = render({parent: [child], child: []})
+        self.assertEqual(text.splitlines(), [
+            "direction: right",
+            'n0: "@scope/pkg@1.0.0"',
+            'n1: "child@2.0.0"',
+            "n0 -> n1",
+        ])
