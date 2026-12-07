@@ -38,3 +38,12 @@ def label(node):
     """Отобразить узел графа с версией, если она известна."""
     name, version = node
     return f"{name}@{version}" if version else name
+
+
+def reverse_graph(graph):
+    """Развернуть рёбра графа, включая узлы без родителей."""
+    reversed_edges = {node: [] for node in graph}
+    for node, children in graph.items():
+        for child in children:
+            reversed_edges.setdefault(child, []).append(node)
+    return reversed_edges
