@@ -51,6 +51,8 @@ def make_parser():
     cli.add_argument("--repo-file", type=Path)
     cli.add_argument("--version", default="latest")
     cli.add_argument("--max-depth", type=depth, default=3)
+    cli.add_argument("--reverse", type=boolean, nargs="?", const=True,
+                     default=False)
     return cli
 
 
