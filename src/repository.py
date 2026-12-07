@@ -50,7 +50,8 @@ class LocalRepository:
     def __init__(self, path):
         graph = json.loads(path.read_text(encoding="utf-8"))
         if not isinstance(graph, dict) or not all(
-            valid_local_entry(name, children) for name, children in graph.items()
+            valid_local_entry(name, children)
+            for name, children in graph.items()
         ):
             raise ValueError("ожидается JSON-граф с именами из букв A–Z")
         self.graph = graph

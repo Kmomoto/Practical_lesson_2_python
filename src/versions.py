@@ -59,7 +59,10 @@ def parse_range(selector):
     for group in selector.split("||"):
         group = re.sub(r"(<=|>=|<|>|=|\^|~)\s+", r"\1", group.strip())
         hyphen = re.fullmatch(r"(\S+)\s+-\s+(\S+)", group)
-        terms = [">=" + hyphen[1], "<=" + hyphen[2]] if hyphen else group.split()
+        if hyphen:
+            terms = [">=" + hyphen[1], "<=" + hyphen[2]]
+        else:
+            terms = group.split()
         groups.append([parse_term(item) for item in terms])
     return groups
 

@@ -44,3 +44,37 @@ make test
 ./run.sh --package D --test-mode --repo-file examples/graph-diamond.json \
   --max-depth 2 --reverse
 ```
+
+## Диаграммы D2
+
+По умолчанию программа выводит D2 в stdout. `--d2 false` показывает
+список смежности, а `--reverse` выводит имена обратных зависимостей.
+
+```sh
+mkdir -p build
+./run.sh --package is-odd --version 3.0.1 > build/is-odd.d2
+./run.sh --package once --version 1.4.0 > build/once.d2
+./run.sh --package strip-ansi --version 6.0.1 > build/strip-ansi.d2
+d2 build/is-odd.d2 build/is-odd.svg
+d2 build/once.d2 build/once.svg
+d2 build/strip-ansi.d2 build/strip-ansi.svg
+```
+
+D2 нужен только для отрисовки. Для сбора метаданных достаточно Python.
+
+## Сравнение с npm
+
+Для каждого примера пакет указан точной версией. Выполнены
+`npm install --ignore-scripts --save-exact ИМЯ@ВЕРСИЯ`
+в отдельном временном проекте и `npm ls --all --json`.
+Ребро и версии полностью совпали во всех трёх примерах:
+
+| Пакет | Зависимость |
+| --- | --- |
+| is-odd@3.0.1 | is-number@6.0.0 |
+| once@1.4.0 | wrappy@1.0.2 |
+| strip-ansi@6.0.1 | ansi-regex@5.0.1 |
+
+Для более сложных деревьев npm учитывает lock-файл, размещение
+узлов, optionalDependencies и peerDependencies. Здесь граф
+показывает зависимости из реестра без имитации установки npm.
