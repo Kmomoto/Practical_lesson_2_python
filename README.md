@@ -10,7 +10,7 @@
 - Этап 4 — [обратные зависимости][stage4].
 - Этап 5 — [вывод D2 и сравнение с npm][stage5].
 
-[stage1]: https://github.com/Kmomoto/Practical_lesson_2_python/commit/4dbad80
+[stage1]: https://github.com/Kmomoto/Practical_lesson_2_python/commit/f25f571
 [stage2]: https://github.com/Kmomoto/Practical_lesson_2_python/commit/6021150
 [stage3]: https://github.com/Kmomoto/Practical_lesson_2_python/commit/cc0a8c7
 [stage4]: https://github.com/Kmomoto/Practical_lesson_2_python/commit/6bc0f6f
