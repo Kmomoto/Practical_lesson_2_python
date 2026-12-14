@@ -1,17 +1,49 @@
 """Разрешение распространённых диапазонов версий из npm-манифестов."""
 
+import operator
 import re
 
 VERSION = re.compile(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)")
 TERM = re.compile(r"(\^|~|>=|<=|>|<|=)?v?(\d+|[xX*])"
                   r"(?:\.(\d+|[xX*]))?(?:\.(\d+|[xX*]))?")
+VERSION_COMPONENTS = 3
+MINOR_POSITION = 1
+COMPARISONS = {
+    ">": operator.gt,
+    ">=": operator.ge,
+    "<": operator.lt,
+    "<=": operator.le,
+}
 
 
 def upper_bound(version, position):
     """Увеличить компонент версии, обнулив компоненты справа."""
-    return version[:position] + (version[position] + 1,) + (0,) * (
-        2 - position
-    )
+    remaining = VERSION_COMPONENTS - position - 1
+    return version[:position] + (version[position] + 1,) + (0,) * remaining
+
+
+def comparison_term(symbol, version, count):
+    """Учесть границы строгих и нестрогих сравнений неполных версий."""
+    if count < VERSION_COMPONENTS:
+        if symbol == ">":
+            low = upper_bound(version, count - 1)
+            return lambda item: item >= low
+        if symbol == "<=":
+            high = upper_bound(version, count - 1)
+            return lambda item: item < high
+    compare = COMPARISONS[symbol]
+    return lambda item: compare(item, version)
+
+
+def parse_version_parts(parts):
+    """Вернуть числовой префикс версии и количество заданных компонентов."""
+    numbers = []
+    for part in parts:
+        if not part or not part.isdigit():
+            break
+        numbers.append(int(part))
+    count = len(numbers)
+    return tuple(numbers) + (0,) * (VERSION_COMPONENTS - count), count
 
 
 def parse_term(term):
@@ -19,35 +51,21 @@ def parse_term(term):
     parsed = TERM.fullmatch(term)
     if not parsed:
         raise ValueError(f"неподдерживаемое ограничение версии {term!r}")
-    operator, *parts = parsed.groups()
-    count = next((i for i, part in enumerate(parts)
-                  if not part or not part.isdigit()), 3)
-    version = tuple(int(part) for part in parts[:count]) + (0,) * (3 - count)
-    if count == 0:
+    symbol, *parts = parsed.groups()
+    version, count = parse_version_parts(parts)
+    if not count:
         return lambda _: True
-    if operator == "^":
+    if symbol == "^":
         first = next((i for i, number in enumerate(version) if number),
                      count - 1)
         high = upper_bound(version, min(first, count - 1))
         return lambda item: version <= item < high
-    if operator == "~":
-        high = upper_bound(version, min(count - 1, 1))
+    if symbol == "~":
+        high = upper_bound(version, min(count - 1, MINOR_POSITION))
         return lambda item: version <= item < high
-    if operator in {">", ">="}:
-        if operator == ">=":
-            return lambda item: item >= version
-        if count == 3:
-            return lambda item: item > version
-        low = upper_bound(version, count - 1)
-        return lambda item: item >= low
-    if operator in {"<", "<="}:
-        if operator == "<":
-            return lambda item: item < version
-        if count == 3:
-            return lambda item: item <= version
-        high = upper_bound(version, count - 1)
-        return lambda item: item < high
-    if count == 3:
+    if symbol in COMPARISONS:
+        return comparison_term(symbol, version, count)
+    if count == VERSION_COMPONENTS:
         return lambda item: item == version
     high = upper_bound(version, count - 1)
     return lambda item: version <= item < high

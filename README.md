@@ -2,6 +2,20 @@
 
 Вариант 25. Python 3.10 или новее.
 
+## Этапы сдачи
+
+- Этап 1 — [параметры запуска][stage1].
+- Этап 2 — [прямые зависимости из npm][stage2].
+- Этап 3 — [построение графа и ограничение глубины][stage3].
+- Этап 4 — [обратные зависимости][stage4].
+- Этап 5 — [вывод D2 и сравнение с npm][stage5].
+
+[stage1]: https://github.com/Kmomoto/Practical_lesson_2_python/commit/4dbad80
+[stage2]: https://github.com/Kmomoto/Practical_lesson_2_python/commit/6021150
+[stage3]: https://github.com/Kmomoto/Practical_lesson_2_python/commit/cc0a8c7
+[stage4]: https://github.com/Kmomoto/Practical_lesson_2_python/commit/6bc0f6f
+[stage5]: https://github.com/Kmomoto/Practical_lesson_2_python/commit/8c0afc3
+
 ## Интерфейс
 
 - `--package` — имя пакета. В тестовом режиме только буквы A–Z.
